@@ -20,6 +20,15 @@ export const predictSales = async (data) => {
     throw error;
   }
 };
+export const scrapeProductUrl = async (url) => {
+  try {
+    const response = await api.post('/scrape-url', { url });
+    return response.data;
+  } catch (error) {
+    console.error('Scraping error:', error);
+    throw error;
+  }
+};
 
 export const getSalesData = async (params = {}) => {
   try {

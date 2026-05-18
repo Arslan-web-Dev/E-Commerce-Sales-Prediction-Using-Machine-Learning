@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { predictSales } from '../services/api';
+import { predictSales, scrapeProductUrl } from '../services/api';
 import { 
   TrendingUp, 
   DollarSign, 
   Calculator,
   Loader2,
-  CheckCircle
+  CheckCircle,
+  Link as LinkIcon
 } from 'lucide-react';
 
 const Prediction = () => {
@@ -22,6 +23,10 @@ const Prediction = () => {
   const [prediction, setPrediction] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  
+  const [productUrl, setProductUrl] = useState('');
+  const [scraping, setScraping] = useState(false);
+  const [scrapedTitle, setScrapedTitle] = useState('');
 
   const categories = [
     'Electronics', 'Clothing', 'Home & Garden', 'Sports', 'Books',
@@ -43,6 +48,39 @@ const Prediction = () => {
         ? parseFloat(value) || 0
         : value
     }));
+  };
+
+  const handleScrape = async () => {
+    if (!productUrl) {
+      setError('Please enter a valid product URL');
+      return;
+    }
+    
+    setScraping(true);
+    setError('');
+    setScrapedTitle('');
+    
+    try {
+      const response = await scrapeProductUrl(productUrl);
+      if (response.success && response.data) {
+        const { title, price, category } = response.data;
+        setScrapedTitle(title);
+        
+        // Auto-fill form
+        setFormData(prev => ({
+          ...prev,
+          price: price,
+          product_category: category
+        }));
+      } else {
+        setError('Could not extract details. Please enter manually.');
+      }
+    } catch (err) {
+      setError('Failed to fetch URL. The website might be blocking scrapers. Please enter details manually.');
+      console.error('Scraping error:', err);
+    } finally {
+      setScraping(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -75,11 +113,53 @@ const Prediction = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Input Form */}
-        <div className="glass-card">
-          <h2 className="text-xl font-semibold mb-6 flex items-center gap-2">
-            <Calculator size={24} className="text-primary" />
-            Product Details
-          </h2>
+        <div className="glass-card space-y-8">
+          {/* URL Scraper Section */}
+          <div>
+            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2 text-secondary">
+              <LinkIcon size={24} />
+              Predict by Product URL
+            </h2>
+            <div className="flex gap-3">
+              <input
+                type="url"
+                placeholder="https://example-store.com/product/..."
+                value={productUrl}
+                onChange={(e) => setProductUrl(e.target.value)}
+                className="input-field flex-1"
+                disabled={scraping || loading}
+              />
+              <button
+                type="button"
+                onClick={handleScrape}
+                disabled={scraping || loading || !productUrl}
+                className="btn-secondary whitespace-nowrap flex items-center gap-2"
+              >
+                {scraping ? (
+                  <>
+                    <Loader2 className="animate-spin" size={18} />
+                    Extracting...
+                  </>
+                ) : (
+                  'Extract Details'
+                )}
+              </button>
+            </div>
+            {scrapedTitle && (
+              <p className="mt-3 text-sm text-green-400 bg-green-400/10 p-2 rounded border border-green-400/20">
+                <strong>Extracted:</strong> {scrapedTitle}
+              </p>
+            )}
+          </div>
+
+          {/* Divider */}
+          <div className="h-px bg-white/10 w-full"></div>
+
+          <div>
+            <h2 className="text-xl font-semibold mb-6 flex items-center gap-2">
+              <Calculator size={24} className="text-primary" />
+              Manual Product Details
+            </h2>
           
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
@@ -212,6 +292,7 @@ const Prediction = () => {
               </div>
             )}
           </form>
+          </div>
         </div>
 
         {/* Results */}

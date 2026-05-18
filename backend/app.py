@@ -13,6 +13,9 @@ import os
 import dns.resolver
 from pymongo import MongoClient
 from dotenv import load_dotenv
+import requests
+from bs4 import BeautifulSoup
+import re
 
 # DNS SRV resolution patch for MongoDB Atlas on routers with packet compression/corruption issues
 try:
@@ -389,6 +392,99 @@ def model_info():
                 'model_name': metadata['model_name'],
                 'features': metadata['features'],
                 'metrics': metadata['metrics']
+            }
+        }), 200
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/scrape-url', methods=['POST'])
+def scrape_url():
+    """Scrape product details from a given URL"""
+    try:
+        data = request.json
+        url = data.get('url')
+        
+        if not url:
+            return jsonify({'error': 'URL is required'}), 400
+            
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+            'Accept-Language': 'en-US,en;q=0.9',
+        }
+        
+        response = requests.get(url, headers=headers, timeout=10)
+        response.raise_for_status()
+        
+        soup = BeautifulSoup(response.text, 'html.parser')
+        
+        # Extract Title
+        title = ""
+        og_title = soup.find("meta", property="og:title")
+        if og_title and og_title.get("content"):
+            title = og_title["content"]
+        elif soup.title:
+            title = soup.title.string
+            
+        # Extract Price
+        price = 0
+        product_price = soup.find("meta", property="product:price:amount")
+        og_price = soup.find("meta", property="og:price:amount")
+        
+        if product_price and product_price.get("content"):
+            try:
+                price = float(product_price["content"])
+            except ValueError:
+                pass
+        elif og_price and og_price.get("content"):
+            try:
+                price = float(og_price["content"])
+            except ValueError:
+                pass
+        else:
+            # Try to find price using regex in the DOM text
+            # Look for dollar signs followed by numbers
+            text_content = soup.get_text()
+            price_match = re.search(r'\$\s*(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)', text_content)
+            if price_match:
+                try:
+                    price_str = price_match.group(1).replace(',', '')
+                    price = float(price_str)
+                except ValueError:
+                    pass
+        
+        # Infer Category
+        categories = ['Electronics', 'Clothing', 'Home & Garden', 'Sports', 'Books', 'Beauty', 'Toys', 'Automotive', 'Food', 'Furniture']
+        inferred_category = 'Electronics' # default
+        
+        title_lower = title.lower() if title else ""
+        if any(word in title_lower for word in ['shirt', 'dress', 'shoes', 'pants', 'jacket', 'wear', 'apparel']):
+            inferred_category = 'Clothing'
+        elif any(word in title_lower for word in ['home', 'garden', 'sofa', 'table', 'kitchen', 'decor']):
+            inferred_category = 'Home & Garden'
+        elif any(word in title_lower for word in ['bike', 'ball', 'sports', 'gym', 'fitness']):
+            inferred_category = 'Sports'
+        elif any(word in title_lower for word in ['book', 'novel', 'paperback', 'hardcover']):
+            inferred_category = 'Books'
+        elif any(word in title_lower for word in ['makeup', 'cream', 'perfume', 'beauty', 'skin']):
+            inferred_category = 'Beauty'
+        elif any(word in title_lower for word in ['toy', 'game', 'puzzle', 'lego']):
+            inferred_category = 'Toys'
+        elif any(word in title_lower for word in ['car', 'auto', 'tire', 'motor']):
+            inferred_category = 'Automotive'
+        elif any(word in title_lower for word in ['food', 'snack', 'drink', 'coffee', 'tea']):
+            inferred_category = 'Food'
+        elif any(word in title_lower for word in ['chair', 'desk', 'bed', 'cabinet', 'furniture']):
+            inferred_category = 'Furniture'
+        elif any(word in title_lower for word in ['laptop', 'phone', 'tv', 'earbuds', 'speaker', 'pc', 'monitor']):
+            inferred_category = 'Electronics'
+
+        return jsonify({
+            'success': True,
+            'data': {
+                'title': title.strip() if title else "",
+                'price': price if price > 0 else 100, # default to 100 if couldn't extract
+                'category': inferred_category
             }
         }), 200
         
