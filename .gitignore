@@ -1,0 +1,40 @@
+# Python temporary files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Node modules / frontend dependencies
+node_modules/
+.npm
+.yarn
+
+# Build directories
+build/
+dist/
+.next/
+out/
+
+# Environment variables (sensitive data)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Large datasets and media
+data/*.csv
+*.csv
+
+# OS metadata
+.DS_Store
+Thumbs.db
