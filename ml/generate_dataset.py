@@ -29,7 +29,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, '..', 'data')
 os.makedirs(DATA_DIR, exist_ok=True)
 PATH_DATA = os.path.join(DATA_DIR, 'ecommerce_sales_data.csv')
-PATH_DATASET_1M = os.path.join(DATA_DIR, 'ecommerce_sales_dataset_1m.csv')
+
 
 
 # Product categories
