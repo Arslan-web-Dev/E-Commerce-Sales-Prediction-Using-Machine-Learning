@@ -20,9 +20,17 @@ np.random.seed(42)
 random.seed(42)
 
 # Configuration
-NUM_RECORDS = 1000000  # 1 crore (10 million) records - large scale dataset
+NUM_RECORDS = 15000  # Reduced to 15,000 records to fit free-tier database limits and keep repository lightweight
 START_DATE = datetime(2020, 1, 1)
 END_DATE = datetime(2024, 12, 31)
+
+# Robust path setup for CSV files
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(BASE_DIR, '..', 'data')
+os.makedirs(DATA_DIR, exist_ok=True)
+PATH_DATA = os.path.join(DATA_DIR, 'ecommerce_sales_data.csv')
+PATH_DATASET_1M = os.path.join(DATA_DIR, 'ecommerce_sales_dataset_1m.csv')
+
 
 # Product categories
 PRODUCT_CATEGORIES = [
@@ -100,7 +108,8 @@ for i in range(NUM_RECORDS):
 df = pd.DataFrame(data)
 
 # Save to CSV
-df.to_csv('../data/ecommerce_sales_data.csv', index=False)
+df.to_csv(PATH_DATA, index=False)
+df.to_csv(PATH_DATASET_1M, index=False)
 
 print(f"Dataset generated successfully!")
 print(f"Total records: {len(df)}")
@@ -115,4 +124,4 @@ print(df['Product_Category'].value_counts())
 print(f"\nRegion distribution:")
 print(df['Region'].value_counts())
 
-print(f"\nDataset saved to: ../data/ecommerce_sales_data.csv")
+print(f"\nDataset saved to: ../data/ecommerce_sales_data.csv and ../data/ecommerce_sales_dataset_1m.csv")

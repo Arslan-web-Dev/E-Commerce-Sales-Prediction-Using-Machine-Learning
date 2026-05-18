@@ -35,6 +35,10 @@ out/
 data/*.csv
 *.csv
 
+# Machine Learning models (huge files)
+models/*.pkl
+*.pkl
+
 # OS metadata
 .DS_Store
 Thumbs.db

@@ -96,7 +96,7 @@ def main():
     
     try:
         # Get total number of rows first to track progress accurately
-        total_rows = 100_000  # Limited to 100K to fit within the MongoDB Atlas 512MB free tier quota
+        total_rows = 15_000  # Limited to 15K to fit safely within the MongoDB Atlas 512MB free tier quota
         rows_uploaded = 0
 
         # Read CSV in chunks

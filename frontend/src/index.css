@@ -6,6 +6,11 @@
   body {
     @apply bg-darker text-white;
   }
+  
+  /* Fix for select dropdown options having white background */
+  select option {
+    @apply bg-dark text-white;
+  }
 }
 
 @layer components {

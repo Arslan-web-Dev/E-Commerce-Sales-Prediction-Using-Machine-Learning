@@ -12,12 +12,18 @@ from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 import joblib
+import os
 import warnings
 warnings.filterwarnings('ignore')
 
+# Dynamic path resolution
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CSV_PATH = os.path.join(BASE_DIR, '..', 'data', 'ecommerce_sales_data.csv')
+MODELS_DIR = os.path.join(BASE_DIR, '..', 'models')
+
 # Load dataset
 print("Loading dataset...")
-df = pd.read_csv('../data/ecommerce_sales_data.csv')
+df = pd.read_csv(CSV_PATH)
 print(f"Dataset loaded: {df.shape}")
 
 # Handle different date column names
@@ -191,27 +197,24 @@ print(f"RMSE: {results[best_model_name]['RMSE']:.2f}")
 print("\n=== Saving Model and Artifacts ===")
 
 # Create models directory if it doesn't exist
-import os
-models_dir = '../models'
-if not os.path.exists(models_dir):
-    os.makedirs(models_dir)
-    print(f"Created directory: {models_dir}")
+os.makedirs(MODELS_DIR, exist_ok=True)
+print(f"Ensured directory: {MODELS_DIR}")
 
 # Save model
-joblib.dump(best_model, '../models/sales_prediction_model.pkl')
-print("Model saved: ../models/sales_prediction_model.pkl")
+joblib.dump(best_model, os.path.join(MODELS_DIR, 'sales_prediction_model.pkl'))
+print("Model saved successfully.")
 
 # Save scaler
-joblib.dump(scaler, '../models/scaler.pkl')
-print("Scaler saved: ../models/scaler.pkl")
+joblib.dump(scaler, os.path.join(MODELS_DIR, 'scaler.pkl'))
+print("Scaler saved successfully.")
 
 # Save label encoders
-joblib.dump(label_encoders, '../models/label_encoders.pkl')
-print("Label encoders saved: ../models/label_encoders.pkl")
+joblib.dump(label_encoders, os.path.join(MODELS_DIR, 'label_encoders.pkl'))
+print("Label encoders saved successfully.")
 
 # Save feature columns
-joblib.dump(feature_cols, '../models/feature_cols.pkl')
-print("Feature columns saved: ../models/feature_cols.pkl")
+joblib.dump(feature_cols, os.path.join(MODELS_DIR, 'feature_cols.pkl'))
+print("Feature columns saved successfully.")
 
 # Save model metadata
 metadata = {
@@ -225,9 +228,9 @@ metadata = {
     }
 }
 
-joblib.dump(metadata, '../models/model_metadata.pkl')
-print("Model metadata saved: ../models/model_metadata.pkl")
+joblib.dump(metadata, os.path.join(MODELS_DIR, 'model_metadata.pkl'))
+print("Model metadata saved successfully.")
 
 print("\n=== Training Complete ===")
 print(f"Best model: {best_model_name}")
-print(f"Model and artifacts saved to ../models/")
+print(f"Model and artifacts saved to {MODELS_DIR}")
